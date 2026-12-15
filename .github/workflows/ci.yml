@@ -78,6 +78,8 @@ jobs:
           assert.equal(new Set(users.map(user => user.id)).size, users.length);
           JS
       - run: npm test
+      - name: Check the packed SDK in Node and Chrome
+        run: npm run check:package -- --browser
 
   report:
     needs: [authorize, test]

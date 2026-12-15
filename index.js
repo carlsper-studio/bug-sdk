@@ -1,10 +1,16 @@
-function scrub(value) {
+function scrub(value, maxLength) {
   if (typeof value !== 'string') throw new TypeError('Expected text');
-  return value
-    .replace(/https?:\/\/[^\s]+/gi, '[url]')
-    .replace(/\b[^\s@]+@[^\s@]+\.[^\s@]+/g, '[email]')
+  let text = value.replace(/https?:\/\/[^\s]+/gi, '[url]');
+  if (text.includes('@')) {
+    // Start only at whitespace, @ or the beginning. Keep punctuation before the first word.
+    text = text.replace(/((?:^|[\s@])[^\s@\w]*)\w[^\s@]*@[^\s@]+\.[^\s@]+/g, '$1[email]');
+  }
+  const clipped = text
     .replace(/\bbearer\s+\S+/gi, '[credential]')
-    .replace(/\b(password|secret|token|api[_-]?key)\s*[:=]\s*\S+/gi, '$1=[redacted]');
+    .replace(/\b(password|secret|token|api[_-]?key)\s*[:=]\s*\S+/gi, '$1=[redacted]')
+    .slice(0, maxLength);
+  // A substring can keep the entire original input alive in the timeline.
+  return value.length > maxLength ? clipped.split('').join('') : clipped;
 }
 
 /** Keep a bounded, in-memory timeline. Only the caller decides how to share it. */
@@ -12,10 +18,10 @@ export function createReporter({ release = '', limit = 30 } = {}) {
   if (!Number.isInteger(limit) || limit < 1 || limit > 500) {
     throw new RangeError('limit must be an integer between 1 and 500');
   }
-  const version = scrub(release).slice(0, 100);
+  const version = scrub(release, 100);
   const events = [];
   function record(kind, label) {
-    events.push({ time: new Date().toISOString(), kind, label: scrub(label).slice(0, 200) });
+    events.push({ time: new Date().toISOString(), kind, label: scrub(label, 200) });
     if (events.length > limit) events.shift();
   }
 
@@ -36,7 +42,7 @@ export function createReporter({ release = '', limit = 30 } = {}) {
       return {
         release: version,
         createdAt: new Date().toISOString(),
-        description: scrub(description).slice(0, 4000),
+        description: scrub(description, 4000),
         events: events.map(event => ({ ...event }))
       };
     },

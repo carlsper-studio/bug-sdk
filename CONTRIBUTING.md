@@ -12,8 +12,14 @@ Use Node.js 22 with npm. A fresh checkout needs no dependency installation.
 
 ```sh
 npm test
-npm pack --dry-run
+npm run check:package
 ```
+
+`npm test` runs the fast source tests. The package check uses npm and `tar` to unpack a fresh archive into a temporary project. It checks the file list and imports `bug-sdk` by name so a broken export fails here.
+
+To run the same browser check as CI, use `npm run check:package -- --browser`. It loads the packed module in headless Chrome and checks that `listen()` stops recording both kinds of errors after cleanup. Set `CHROME_BIN` if your browser executable is not named `google-chrome`.
+
+With `tsc` on your path, use `npm run check:package -- --types` to compile a strict TypeScript example against the packed declarations. You can pass both flags to check the same archive.
 
 `index.js` exports `createReporter`. `index.d.ts` describes its public API. Keep both in sync. Verify that editing one report leaves later reports unchanged. Exercise listener cleanup and use invented sensitive values in redaction tests.
 
