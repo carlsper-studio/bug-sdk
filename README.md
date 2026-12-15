@@ -1,11 +1,38 @@
-# Bug-SDK
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="./.github/readme/banner-dark.svg" />
+    <img src="./.github/readme/banner-light.svg" width="100%" alt="Bug-SDK. Capture the steps. Review what leaves the browser." />
+  </picture>
+</p>
 
-Build an editable JSON bug report from a short timeline of application events.
-No dependencies, network requests or persistent storage. Includes TypeScript declarations.
+<h1 align="center">Bug-SDK</h1>
+<p align="center">Build a bug report your users can review before sharing.</p>
+<p align="center">
+  <a href="https://www.npmjs.com/package/bug-sdk">npm</a> ·
+  <a href="https://github.com/carlsper-studio/bug-sdk/discussions">Discussions</a> ·
+  <a href="./SECURITY.md">Security</a>
+</p>
+
+Bug-SDK keeps a short timeline of steps that you choose in your web app. When a user reports a problem, your app can show them an editable JSON snapshot.
+
+The SDK runs in memory and makes no network requests. Your application decides how to present, export and submit the report.
+
+## What you get
+
+- **Explicit steps.** Mark specific actions with fixed labels such as `Opened preferences`.
+- **Optional error events.** Record script errors and unhandled rejections without copying messages or stack traces.
+- **Editable drafts.** Changing a draft leaves the original timeline intact.
+- **TypeScript declarations.** Import the `Reporter` and `BugReport` types alongside the JavaScript module.
+
+## Install
 
 ```sh
 npm install bug-sdk
 ```
+
+## Create a report
+
+In a browser app that supports npm imports, start the reporter when the session begins. Call `step` from your own event handlers.
 
 ```js
 import { createReporter } from 'bug-sdk';
@@ -24,28 +51,18 @@ stop();
 reporter.clear();
 ```
 
-## Reporting a bug
+Each report includes the release, creation time, description and a copy of the latest events. The default limit is 30 events. Choose a value between 1 and 500.
 
-Call `step` with fixed labels at meaningful points in your UI.
-Optional `listen(window)` records script errors and unhandled rejections
-without their messages or payloads. Call the returned function to unsubscribe.
+## Protect user data
 
-`report(description)` returns a snapshot with the release, timestamp,
-description and a copy of the latest events. The default limit is 30 events
-and the maximum is 500. Edit the snapshot freely before exporting it.
-`clear()` empties the timeline. Clear it on logout or account changes.
+Show the draft as plain text with `textContent` and ask the reporter to approve it before sharing. Keep input values, credentials and personal information out of step labels. The SDK masks common URLs, email addresses, bearer tokens and some labeled secrets. Those patterns can miss sensitive data.
 
-## Privacy
+Call the function returned by `listen` to unsubscribe. Call `clear()` on logout or account changes so the next user starts with an empty timeline.
 
-Show the draft to the reporter and get their approval before sharing.
-Render it as plain text, for example with `textContent`.
-Use fixed step labels and keep user input, credentials and personal information
-out of event labels. The SDK masks common URLs, email addresses, bearer tokens
-and some labeled secrets. These patterns can miss sensitive data. Your app
-controls the review, export and submission process.
+## Contributing
 
-## Development
+Run `npm test` from a source checkout. The [contributing guide](./CONTRIBUTING.md) explains how to reproduce a problem and submit a change.
 
-Run `npm test` on Node.js 20+ to check snapshot isolation, redaction and listener cleanup.
+## License
 
-MIT licensed.
+[MIT](./LICENSE)
