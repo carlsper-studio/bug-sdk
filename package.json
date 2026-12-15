@@ -15,6 +15,7 @@
     "index.d.ts"
   ],
   "scripts": {
-    "test": "node --test"
+    "test": "node --test",
+    "check:package": "node scripts/check-package.js"
   }
 }
