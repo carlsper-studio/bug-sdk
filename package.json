@@ -1,0 +1,20 @@
+{
+  "name": "bug-sdk",
+  "version": "0.1.0",
+  "description": "Create reviewable browser bug reports with explicit breadcrumbs and privacy defaults.",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/carlsper-studio/bug-sdk.git"
+  },
+  "type": "module",
+  "exports": "./index.js",
+  "types": "./index.d.ts",
+  "files": [
+    "index.js",
+    "index.d.ts"
+  ],
+  "scripts": {
+    "test": "node --test"
+  }
+}
