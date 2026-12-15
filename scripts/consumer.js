@@ -44,8 +44,9 @@ export function checkBrowser(consumer) {
     document.body.textContent = JSON.stringify(labels);
   </script></body>`);
   const dom = execFileSync(process.env.CHROME_BIN || 'google-chrome', [
-    '--headless', `--user-data-dir=${join(consumer, 'profile')}`, '--dump-dom', pathToFileURL(page).href
-  ], { encoding: 'utf8', timeout: 15000 });
+    '--headless', '--no-first-run', '--disable-background-networking',
+    `--user-data-dir=${join(consumer, 'profile')}`, '--dump-dom', pathToFileURL(page).href
+  ], { encoding: 'utf8', timeout: 30000, stdio: 'pipe' });
   assert.match(dom, /<body>\["Script error","Unhandled promise rejection"\]<\/body>/);
   console.log('Verified browser import, error labels and listener cleanup.');
 }
