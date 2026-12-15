@@ -25,9 +25,9 @@ test('excludes error payloads, scrubs common pasted data and stops listening', (
   target.dispatchEvent(Object.assign(new Event('error'), { message: 'private' }));
   target.dispatchEvent(Object.assign(new Event('unhandledrejection'), { reason: 'private' }));
   stop();
-  stop();
   target.dispatchEvent(new Event('error'));
   target.dispatchEvent(new Event('unhandledrejection'));
+  stop();
   reporter.step('token=private');
   const result = reporter.report('https://example.org/private private@example.org Bearer private');
   assert.deepEqual(result.events.map(event => event.label), [

@@ -6,6 +6,17 @@ import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { checkBrowser, checkTypes } from './consumer.js';
 
+const flags = process.argv.slice(2);
+const unknown = flags.some(flag => flag !== '--browser' && flag !== '--types');
+// npm consumes flags before the separator and exposes them as configuration.
+const misplaced = ['browser', 'types'].some(name =>
+  process.env[`npm_config_${name}`] === 'true' && !flags.includes(`--${name}`)
+);
+if (!process.env.npm_execpath || unknown || misplaced) {
+  console.error('Use npm run check:package [-- [--browser] [--types]]');
+  process.exit(1);
+}
+
 const consumer = mkdtempSync(join(tmpdir(), 'bug-sdk-'));
 try {
   const [pack] = JSON.parse(execFileSync(process.execPath, [
@@ -37,8 +48,8 @@ try {
   assert.equal(reporter.report('Retry').events[0].label, 'Opened preferences');
   console.log(`Verified ${pack.filename} contents, public import and editable reports.`);
 
-  if (process.argv.includes('--browser')) checkBrowser(consumer);
-  if (process.argv.includes('--types')) checkTypes(consumer);
+  if (flags.includes('--browser')) checkBrowser(consumer);
+  if (flags.includes('--types')) checkTypes(consumer);
 } finally {
   rmSync(consumer, { recursive: true, force: true });
 }

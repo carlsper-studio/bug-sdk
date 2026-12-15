@@ -8,8 +8,10 @@ Use Node.js 22 and npm. The package uses JavaScript modules and has no dependenc
 
 ```sh
 npm test
-npm pack --dry-run
+npm run check:package
 ```
+
+Run `npm run check:package -- --browser` to match CI. Add `--types` when `tsc` is available. See [Contributing](./CONTRIBUTING.md#run-locally) for tool requirements.
 
 ## Source and tests
 
